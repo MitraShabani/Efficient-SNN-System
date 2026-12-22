@@ -22,6 +22,10 @@ previous_spike1 = 0
 
 t_pre = None
 t_post = None
+A_plus = 0.1
+A_minus = 0.1
+tau_plus = 20.0
+tau_minus = 20.0
 
 for t in range(len(inputs1)):
     # first neuron receives input from inputs1
@@ -40,34 +44,31 @@ for t in range(len(inputs1)):
     if spike2.item() == 1:
         t_post = t
 
+    if t_pre is not None and t_post is not None:
+
+        delta_t = t_post - t_pre
+
+        # Potentiation rule: pre fires first Δw = A_+ e^(−Δt/τ_+ )
+        if delta_t > 0:
+            delta_w = A_plus * math.exp(-delta_t / tau_plus)
+        # Depression rule: post fires first Δw = -A_- e^(Δt/τ_-)
+        elif delta_t < 0:
+            delta_w = -A_minus * math.exp(delta_t / tau_minus)
+
+        else:
+            delta_w = 0
+
+        weight1 += delta_w
+
+        t_pre = None
+        t_post = None
+
+
     print(f"Time: {t} | Neuron 1 spike: {spike1.item()} | "
-        f"Neuron 2 input: {input_neuron2.item():.2f} | "
-        f"Neuron 2 membrane: {membrane2.item():.3f} | "
-        f"Neuron 2 spike: {spike2.item()}")
+            f"Neuron 2 input: {input_neuron2.item():.2f} | "
+            f"Neuron 2 membrane: {membrane2.item():.3f} | "
+            f"Neuron 2 spike: {spike2.item()} | "
+            f"Updated weight: {weight1:.4f}")
 
 
-A_plus = 0.1
-A_minus = 0.1
-tau_plus = 20.0
-tau_minus = 20.0
-
-delta_t = t_post - t_pre
-
-# Potentiation rule: pre fires first Δw = A_+ e^(−Δt/τ_+ )
-if delta_t > 0:
-    delta_w = A_plus * math.exp(-delta_t / tau_plus)
-# Depression rule: post fires first Δw = -A_- e^(Δt/τ_-)
-elif delta_t < 0:
-    delta_w = -A_minus * math.exp(delta_t / tau_minus)
-
-else:
-    delta_w = 0
-
-weight1 += delta_w
-
-print("Presynaptic spike time:", t_pre)
-print("Postsynaptic spike time:", t_post)
-print(f"Time difference: {delta_t}")
-print(f"Weight change: {delta_w:.4f}")
-print(f"Updated weight: {weight1:.4f}")
 
