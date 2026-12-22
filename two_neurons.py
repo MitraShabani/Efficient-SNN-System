@@ -71,4 +71,27 @@ for t in range(len(inputs1)):
             f"Updated weight: {weight1:.4f}")
 
 
+print("\n--- Second Simulation To Observe Neuron 2's Response ---")
 
+membrane1 = neuron1.init_leaky()
+membrane2 = neuron2.init_leaky()
+
+previous_spike1 = 0
+
+for t in range(len(inputs1)):
+    spike1, membrane1 = neuron1(inputs1[t], membrane1)
+
+    input_neuron2 = torch.tensor(previous_spike1 * weight1)
+    spike2, membrane2 = neuron2(input_neuron2, membrane2)
+
+    previous_spike1 = spike1
+
+    print(
+        f"Time: {t} | "
+        f"Neuron 1 spike: {spike1.item()} | "
+        f"Neuron 2 input: {input_neuron2.item():.4f} | "
+        f"Neuron 2 spike: {spike2.item()}"
+    )
+
+""" STDP strengthened the connection,
+and the stronger connection delivered a larger input to Neuron 2."""
