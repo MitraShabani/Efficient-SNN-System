@@ -93,5 +93,43 @@ for t in range(len(inputs1)):
         f"Neuron 2 spike: {spike2.item()}"
     )
 
-""" STDP strengthened the connection,
-and the stronger connection delivered a larger input to Neuron 2."""
+print("\n--- Temporal Coding Experiment ---")
+
+sequence_A = torch.tensor([0.6, 0.6, 0.0, 0.0, 0.0])
+sequence_B = torch.tensor([0.6, 0.0, 0.6, 0.0, 0.0])
+
+neuron_A = snn.Leaky(beta=0.5, threshold=0.8)
+neuron_B = snn.Leaky(beta=0.5, threshold=0.8)
+
+membrane_A = neuron_A.init_leaky()
+membrane_B = neuron_B.init_leaky()
+
+spike_times_A = []
+spike_times_B = []
+
+for t in range(len(sequence_A)):
+
+    spike_A, membrane_A = neuron_A(
+        sequence_A[t], membrane_A
+    )
+
+    spike_B, membrane_B = neuron_B(
+        sequence_B[t], membrane_B
+    )
+
+    if spike_A.item() == 1:
+        spike_times_A.append(t)
+
+    if spike_B.item() == 1:
+        spike_times_B.append(t)
+
+    print(
+        f"Time: {t} | "
+        f"A membrane: {membrane_A.item():.3f} | "
+        f"A spike: {spike_A.item()} | "
+        f"B membrane: {membrane_B.item():.3f} | "
+        f"B spike: {spike_B.item()}"
+    )
+
+print("Neuron A fired at:", spike_times_A)
+print("Neuron B fired at:", spike_times_B)
